@@ -1,100 +1,32 @@
-# Welcome to your Lovable project
+# AI-Powered Multi-Tenant LMS
 
-## Project info
+Early scaffold for a multi-tenant learning platform where an AI orchestrator turns a chosen skill into a staged capstone project (stages, sub-projects and tasks) for each learner.
 
-**URL**: https://lovable.dev/projects/d687e0be-8b39-4938-823e-ef94852553d6
+## Status
 
-## How can I edit this code?
+This repository currently contains the project setup only: Vite, React, TypeScript, Tailwind and shadcn/ui configuration, dependencies, and a small Supabase helper in `servers/supabase-mcp.js`. The application source (`src/`) has not been committed yet.
 
-There are several ways of editing your application.
+## Planned design
 
-**Use Lovable**
+```mermaid
+flowchart LR
+    T[Tenant: institution] --> L[Learner picks a skill]
+    L --> O[Capstone orchestrator<br/>LLM with strict JSON contract]
+    O --> V[Schema validation - Zod]
+    V --> R[Roadmap UI<br/>stages, sub-projects, tasks]
+    R --> DB[(Supabase<br/>per-tenant data)]
+```
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/d687e0be-8b39-4938-823e-ef94852553d6) and start prompting.
+- The orchestrator returns four project suggestions, a selection policy and a fully renderable instance, validated against a Zod schema before anything is shown.
+- A mock mode returns a valid orchestration without an LLM call, for development.
 
-Changes made via Lovable will be committed automatically to this repo.
+## Tech stack
 
-**Use your preferred IDE**
+React, TypeScript, Vite, Tailwind CSS, shadcn/ui · TanStack Query · Zod · Supabase
 
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
+## Run locally
 
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
-
-Follow these steps:
-
-```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
-
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
-npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
+```bash
+npm install
 npm run dev
 ```
-
-**Edit a file directly in GitHub**
-
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
-
-**Use GitHub Codespaces**
-
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
-
-## What technologies are used for this project?
-
-This project is built with:
-
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
-
-## Capstone Orchestrator (Mock + Schema)
-
-- System prompt and developer prompt helpers live in `src/lib/capstoneOrchestrator.ts`.
-- Zod schemas validate the strict JSON contract (4 suggestions, selection policy, and a fully renderable instance).
-- Use `buildMockOrchestration({ skill, userId, tenantId, selectedTemplateId, mode: 'mock' })` for dev to eliminate "Instance not found".
-- Validate any LLM response with `validateOrchestration(payload)` and map to UI via `orchestrationToRoadmap(orchestration)`.
-
-Example (dev):
-
-```ts
-import { buildMockOrchestration, orchestrationToRoadmap, buildDeveloperPrompt, CAPSTONE_ORCHESTRATOR_SYSTEM_PROMPT } from '@/lib/capstoneOrchestrator';
-
-const o = buildMockOrchestration({
-  skill: 'Full-Stack Web (JS)',
-  userId: 'user-123',
-  tenantId: 'tenant-abc',
-  selectedTemplateId: 'full-stack-web-js-a',
-  mode: 'mock',
-});
-// o.instance contains stages/subProjects/subTasks ready for the UI
-const roadmap = orchestrationToRoadmap(o);
-
-// For prod LLM calls:
-const system = CAPSTONE_ORCHESTRATOR_SYSTEM_PROMPT;
-const user = buildDeveloperPrompt({ skill: 'Full-Stack Web (JS)', tenantId: 'tenant-abc', userId: 'user-123', selectedTemplateId: 'full-stack-web-js-a', mode: 'production' });
-```
-
-## How can I deploy this project?
-
-Simply open [Lovable](https://lovable.dev/projects/d687e0be-8b39-4938-823e-ef94852553d6) and click on Share -> Publish.
-
-## Can I connect a custom domain to my Lovable project?
-
-Yes, you can!
-
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
-
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/tips-tricks/custom-domain#step-by-step-guide)
